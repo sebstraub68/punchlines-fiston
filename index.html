@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Punchlines — Fiston</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F7F6F2;
+    --card: #FFFFFF;
+    --text: #1A1A1A;
+    --muted: #888880;
+    --subtle: #DDDDD8;
+    --accent: #2D5A3D;
+    --accent-light: #E8F2EC;
+    --danger: #A32D2D;
+    --danger-light: #FCEBEB;
+    --radius: 14px;
+    --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --serif: Georgia, 'Times New Roman', serif;
+  }
+
+  body {
+    background: var(--bg);
+    font-family: var(--font);
+    min-height: 100vh;
+    padding: 0;
+    color: var(--text);
+  }
+
+  header {
+    padding: 2rem 1.5rem 1rem;
+    border-bottom: 1px solid var(--subtle);
+    background: var(--card);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+
+  h1 {
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.2;
+  }
+
+  .subtitle {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  .counter {
+    text-align: right;
+  }
+
+  .counter-num {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: -0.04em;
+    line-height: 1;
+  }
+
+  .counter-label {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  main { padding: 1.5rem; max-width: 520px; margin: 0 auto; }
+
+  .cards-section {
+    margin-bottom: 2rem;
+  }
+
+  .section-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin-bottom: 1rem;
+    font-weight: 500;
+  }
+
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    margin-bottom: 12px;
+    border: 1px solid var(--subtle);
+    transition: transform 0.15s, opacity 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card.sending {
+    animation: sendOut 0.4s ease forwards;
+  }
+
+  @keyframes sendOut {
+    0% { transform: translateX(0); opacity: 1; }
+    100% { transform: translateX(60px); opacity: 0; }
+  }
+
+  .card-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .card-theme {
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-weight: 500;
+  }
+
+  .card-tone {
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .card-text {
+    font-size: 16px;
+    line-height: 1.6;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+
+  .card-text.philo {
+    font-family: var(--serif);
+    font-size: 15px;
+  }
+
+  .card-hook {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.5;
+    margin-bottom: 12px;
+  }
+
+  .card-ref {
+    font-size: 11px;
+    color: #AAA;
+    font-style: italic;
+    margin-bottom: 12px;
+  }
+
+  .btn-send {
+    width: 100%;
+    padding: 11px;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+    letter-spacing: 0.01em;
+  }
+
+  .btn-send:active { transform: scale(0.98); background: #234a30; }
+
+  .btn-refresh {
+    width: 100%;
+    padding: 13px;
+    background: transparent;
+    color: var(--accent);
+    border: 1.5px solid var(--accent);
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    margin-bottom: 1rem;
+  }
+
+  .btn-refresh:active { background: var(--accent-light); }
+
+  .empty-state {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: var(--muted);
+  }
+
+  .empty-state .big { font-size: 48px; margin-bottom: 1rem; }
+  .empty-state p { font-size: 15px; line-height: 1.6; }
+
+  .theme-paresse { background: #E6F1FB; color: #0C447C; }
+  .theme-colere { background: #FCEBEB; color: #791F1F; }
+  .theme-gourmandise { background: #FAEEDA; color: #633806; }
+  .theme-luxure { background: #FBEAF0; color: #72243E; }
+  .theme-tiktok { background: #E1F5EE; color: #085041; }
+  .theme-regard { background: #EEEDFE; color: #3C3489; }
+  .theme-don { background: #EAF3DE; color: #27500A; }
+
+  .toast {
+    position: fixed;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--text);
+    color: white;
+    padding: 10px 20px;
+    border-radius: 30px;
+    font-size: 13px;
+    transition: transform 0.3s;
+    z-index: 100;
+    white-space: nowrap;
+  }
+
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  .progress-bar {
+    height: 3px;
+    background: var(--subtle);
+    border-radius: 2px;
+    margin-top: 1rem;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 2px;
+    transition: width 0.4s ease;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div>
+      <h1>Punchlines fiston</h1>
+      <p class="subtitle">Tire 3 cartes · envoie celle qui parle · elle disparaît</p>
+    </div>
+    <div class="counter">
+      <div class="counter-num" id="counter">—</div>
+      <div class="counter-label">restantes</div>
+    </div>
+  </div>
+  <div class="progress-bar">
+    <div class="progress-fill" id="progress"></div>
+  </div>
+</header>
+
+<main>
+  <div class="cards-section">
+    <div class="section-label">3 punchlines du jour</div>
+    <div id="cards-container"></div>
+  </div>
+  <button class="btn-refresh" id="btn-refresh" onclick="drawCards()">↺ Tirer 3 autres cartes</button>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const ALL_PUNCHLINES = [
+  // PARESSE - CASH
+  { id:"p_c_1", theme:"paresse", tone:"cash", text:"Netflix te donnera jamais ce que tu veux. Il se contente de te prendre ce que t'as.", hook:"Le temps, c'est la seule chose qu'on peut pas rembobiner." },
+  { id:"p_c_2", theme:"paresse", tone:"cash", text:"T'es pas fatigué. T'es juste en train d'éviter quelque chose.", hook:"La flemme, c'est souvent de la peur déguisée en molleton." },
+  { id:"p_c_3", theme:"paresse", tone:"cash", text:"Dans 5 ans tu seras exactement là où tu décides d'aller aujourd'hui.", hook:"Ou exactement là où t'as décidé de rester." },
+  { id:"p_c_4", theme:"paresse", tone:"cash", text:"Le canapé ment. Il te dit que tu te reposes. En vrai tu te voles.", hook:"Chaque heure comptée compte double plus tard." },
+  { id:"p_c_5", theme:"paresse", tone:"cash", text:"Faire le minimum, c'est aussi un choix. C'est juste un choix de rester moyen.", hook:"Personne ne regrette d'avoir essayé." },
+  { id:"p_c_6", theme:"paresse", tone:"cash", text:"T'as pas le temps ? T'as exactement le même nombre d'heures qu'Elon Musk. Juste un peu moins de bagnoles.", hook:"La question c'est jamais le temps. C'est la priorité." },
+  { id:"p_c_7", theme:"paresse", tone:"cash", text:"Celui qui dort gagne… rien du tout. Vieille version de la punchline.", hook:"La sieste méritée, c'est pas pareil que la sieste pour éviter." },
+  // PARESSE - PHILO
+  { id:"p_p_1", theme:"paresse", tone:"philo", text:"Agir, c'est affirmer qu'on existe. Ne rien faire, c'est laisser les autres décider de qui on sera.", hook:"La liberté n'est pas un état naturel — elle se conquiert chaque jour.", ref:"Sartre : l'existence précède l'essence." },
+  { id:"p_p_2", theme:"paresse", tone:"philo", text:"Le repos est légitime quand il prépare l'action. Quand il la remplace, il devient une forme de fuite.", hook:"Se reposer d'une fatigue réelle n'est pas pareil que se cacher derrière une fatigue imaginaire." },
+  { id:"p_p_3", theme:"paresse", tone:"philo", text:"Chaque journée vécue sans intention est une journée offerte au hasard. Et le hasard ne travaille pas pour toi.", hook:"Ce n'est pas le manque de temps qui pose problème — c'est l'absence de direction.", ref:"Sénèque : 'Nusquam est qui ubique est.'" },
+  { id:"p_p_4", theme:"paresse", tone:"philo", text:"On ne devient pas ce qu'on pense être — on devient ce qu'on répète chaque jour.", hook:"Les habitudes construisent le caractère bien plus sûrement que les intentions.", ref:"Aristote : la vertu s'acquiert par la pratique répétée." },
+  { id:"p_p_5", theme:"paresse", tone:"philo", text:"L'homme qui attend les conditions parfaites pour agir attend en réalité de ne jamais avoir à le faire.", hook:"Les conditions parfaites n'arrivent jamais. La décision d'agir peut arriver maintenant." },
+  // COLÈRE - CASH
+  { id:"c_c_1", theme:"colere", tone:"cash", text:"S'énerver fort, c'est souvent donner le volant à la mauvaise version de toi.", hook:"Celui qui perd le contrôle, perd aussi l'argument." },
+  { id:"c_c_2", theme:"colere", tone:"cash", text:"La colère est un bon carburant. Un très mauvais pilote.", hook:"Utilise-la, mais c'est toi qui dois tenir le volant." },
+  { id:"c_c_3", theme:"colere", tone:"cash", text:"T'as le droit d'être en colère. T'as pas le droit de te servir de ça comme excuse.", hook:"Sentir n'est pas agir. Les deux sont différents." },
+  { id:"c_c_4", theme:"colere", tone:"cash", text:"Ceux qui t'énervent le plus ont souvent raison sur quelque chose. C'est chiant, mais c'est vrai.", hook:"La colère masque parfois une vérité qu'on veut pas entendre." },
+  { id:"c_c_5", theme:"colere", tone:"cash", text:"Péter un câble, ça fait du bien 3 secondes. Le reste, c'est du nettoyage.", hook:"Chaque explosion coûte plus cher qu'elle ne rapporte." },
+  { id:"c_c_6", theme:"colere", tone:"cash", text:"Les gens calmes ne sont pas des gens faibles. Ce sont des gens qui ont fini de prouver.", hook:"Le calme, c'est pas l'absence de feu. C'est le feu qu'on maîtrise." },
+  { id:"c_c_7", theme:"colere", tone:"cash", text:"Répondre à chaud, c'est tirer avec un fusil qu'on a pas visé.", hook:"Une nuit de réflexion change souvent la trajectoire d'une réponse." },
+  // COLÈRE - PHILO
+  { id:"c_p_1", theme:"colere", tone:"philo", text:"La colère bien dirigée est une énergie. Mal dirigée, elle détruit d'abord celui qui la porte.", hook:"Ce n'est pas ressentir la colère qui pose problème — c'est lui laisser le gouvernail.", ref:"Marc Aurèle : 'Tu as le pouvoir sur ton esprit, pas sur les événements extérieurs.'" },
+  { id:"c_p_2", theme:"colere", tone:"philo", text:"Être maître de sa colère, ce n'est pas l'absence d'émotion — c'est la capacité à choisir quand et comment elle s'exprime.", hook:"La maîtrise de soi est la seule maîtrise qui ne dépend que de nous.", ref:"Épictète : distinguer ce qui dépend de nous de ce qui n'en dépend pas." },
+  { id:"c_p_3", theme:"colere", tone:"philo", text:"Celui qui t'énerve te donne une information sur toi : il touche quelque chose que tu n'as pas encore réglé.", hook:"L'irritation est souvent un miroir, pas seulement un obstacle." },
+  { id:"c_p_4", theme:"colere", tone:"philo", text:"Le calme n'est pas une capitulation. C'est la forme la plus haute du contrôle.", hook:"Il est plus difficile de se maîtriser que de dominer les autres.", ref:"Lao Tseu : 'Vaincre les autres demande de la force. Se vaincre soi-même demande de la puissance.'" },
+  // GOURMANDISE - CASH
+  { id:"g_c_1", theme:"gourmandise", tone:"cash", text:"Manger pour se réconforter, c'est demander à une pizza de résoudre un problème humain.", hook:"La pizza fait ce qu'elle peut. Le problème, lui, attend." },
+  { id:"g_c_2", theme:"gourmandise", tone:"cash", text:"Le corps est le seul endroit où tu es obligé de vivre. Traite-le en conséquence.", hook:"Pas besoin d'être parfait. Juste un peu cohérent." },
+  { id:"g_c_3", theme:"gourmandise", tone:"cash", text:"L'excès de tout finit par goûter pareil : le vide.", hook:"Quand tout est permis, rien n'a plus de goût." },
+  { id:"g_c_4", theme:"gourmandise", tone:"cash", text:"Ce que tu consommes finit par te définir. Ça marche pour la bouffe. Et pour tout le reste.", hook:"Inputs = outputs. Vieille loi, toujours vraie." },
+  { id:"g_c_5", theme:"gourmandise", tone:"cash", text:"Le plaisir immédiat et le bonheur durable jouent souvent dans deux équipes différentes.", hook:"Choisir, c'est renoncer à quelque chose. C'est pas une perte, c'est une priorité." },
+  // GOURMANDISE - PHILO
+  { id:"g_p_1", theme:"gourmandise", tone:"philo", text:"Le désir non régulé ne connaît pas de seuil. Il ne s'arrête pas quand on est satisfait — il s'amplifie.", hook:"Céder systématiquement à ses envies ne rend pas heureux. Cela rend dépendant.", ref:"Épicure distinguait les désirs naturels nécessaires des désirs vains." },
+  { id:"g_p_2", theme:"gourmandise", tone:"philo", text:"La tempérance n'est pas la privation. C'est la capacité à choisir librement plutôt que de subir ses envies.", hook:"Il y a une différence entre vouloir quelque chose et en avoir besoin.", ref:"Aristote : la tempérance comme juste milieu entre l'excès et le manque." },
+  { id:"g_p_3", theme:"gourmandise", tone:"philo", text:"Se gouverner soi-même commence par gouverner ses appétits. Celui qui ne peut pas dire non à une envie ne peut pas vraiment dire oui à un projet.", hook:"La discipline de soi n'est pas une contrainte — c'est une condition de la liberté.", ref:"Platon : la partie raisonnante de l'âme doit guider les parties désirantes." },
+  // LUXURE - CASH
+  { id:"l_c_1", theme:"luxure", tone:"cash", text:"Réduire quelqu'un à son corps, c'est aussi se réduire soi-même à une pulsion.", hook:"Ce qu'on fait aux autres dit beaucoup de qui on est." },
+  { id:"l_c_2", theme:"luxure", tone:"cash", text:"Le vrai jeu, c'est pas de séduire le plus possible. C'est de mériter quelqu'un qui vaut quelque chose.", hook:"La quantité et la qualité, ça joue pas dans la même cour." },
+  { id:"l_c_3", theme:"luxure", tone:"cash", text:"Être esclave de ce qu'on désire, c'est la définition de quelqu'un que les autres peuvent manipuler facilement.", hook:"La maîtrise de soi, c'est aussi une forme de liberté." },
+  { id:"l_c_4", theme:"luxure", tone:"cash", text:"T'as remarqué que ce qu'on obtient trop facilement finit par valoir rien ?", hook:"Le respect, ça marche pareil dans les deux sens." },
+  { id:"l_c_5", theme:"luxure", tone:"cash", text:"Ce que tu cherches vraiment derrière le désir, c'est souvent pas ce que tu crois.", hook:"Connexion, reconnaissance, confiance... C'est rarement juste du physique." },
+  // LUXURE - PHILO
+  { id:"l_p_1", theme:"luxure", tone:"philo", text:"Réduire l'autre à son apparence, c'est refuser de le rencontrer vraiment. C'est aussi se priver de ce que cette rencontre aurait pu apporter.", hook:"On ne peut pas aimer ce qu'on a réduit à un objet.", ref:"Kant : traiter autrui comme une fin en soi, jamais seulement comme un moyen." },
+  { id:"l_p_2", theme:"luxure", tone:"philo", text:"Respecter quelqu'un, c'est lui reconnaître une intériorité — une vie intérieure aussi réelle que la sienne.", hook:"Le regard qui ne voit que la surface ne rencontre jamais personne.", ref:"Levinas : le visage de l'autre nous appelle à la responsabilité." },
+  { id:"l_p_3", theme:"luxure", tone:"philo", text:"Aimer quelqu'un pour qui il est — et non pour ce qu'il représente — est peut-être l'acte le plus difficile.", hook:"C'est aussi le seul qui dure." },
+  // TIKTOK - CASH
+  { id:"t_c_1", theme:"tiktok", tone:"cash", text:"TikTok t'a pas volé du temps. Tu le lui as donné. Librement.", hook:"Personne te force à scroller. C'est ça le vrai problème." },
+  { id:"t_c_2", theme:"tiktok", tone:"cash", text:"30 secondes de vidéo. 3 heures plus tard. Pas de souvenir. Pas de regret non plus — c'est pire.", hook:"L'anesthésie douce, ça laisse aucune cicatrice visible. Juste du vide." },
+  { id:"t_c_3", theme:"tiktok", tone:"cash", text:"T'as l'impression de te reposer. En vrai t'es juste en train d'éviter de vivre.", hook:"Le repos ça ressource. Le scroll ça anesthésie. C'est pas pareil." },
+  { id:"t_c_4", theme:"tiktok", tone:"cash", text:"Des milliers d'ingénieurs bossent 80h par semaine pour que tu passes les tiennes à rien faire.", hook:"L'algorithme est conçu pour gagner. T'as décidé de jouer à ce jeu-là ?" },
+  { id:"t_c_5", theme:"tiktok", tone:"cash", text:"Dans 10 ans, tu te souviendras pas d'une seule vidéo. Tu te souviendras de ce que t'as construit pendant ce temps-là.", hook:"Ou de ce que t'as pas construit." },
+  { id:"t_c_6", theme:"tiktok", tone:"cash", text:"L'ennui c'est inconfortable. C'est aussi là que les bonnes idées naissent. TikTok tue l'ennui. Et les bonnes idées avec.", hook:"Supporter 5 minutes sans stimulation, c'est un muscle. Entraîne-le." },
+  { id:"t_c_7", theme:"tiktok", tone:"cash", text:"Ce que tu regardes vivre les autres, c'est du temps que tu prends pas pour vivre toi.", hook:"Spectateur ou acteur. Y'a pas de troisième option." },
+  // TIKTOK - PHILO
+  { id:"t_p_1", theme:"tiktok", tone:"philo", text:"Chaque heure donnée au flux d'images des autres est une heure soustraite à la construction de soi.", hook:"Le temps est la seule ressource non renouvelable.", ref:"Sénèque : 'Omnia aliena sunt, tempus tantum nostrum est.'" },
+  { id:"t_p_2", theme:"tiktok", tone:"philo", text:"L'attention est la matière première de l'existence consciente. Ce à quoi on l'accorde définit ce qu'on devient.", hook:"Disperser son attention sur des milliers de fragments, c'est ne jamais habiter pleinement aucun moment." },
+  { id:"t_p_3", theme:"tiktok", tone:"philo", text:"L'ennui, mal supporté, pousse à fuir vers le divertissement. Bien traversé, il est le point de départ de toute pensée originale.", hook:"Pascal l'avait vu : le divertissement est notre façon d'éviter de nous retrouver face à nous-mêmes.", ref:"Pascal : 'Tout le malheur des hommes vient d'une seule chose, qui est de ne savoir pas demeurer en repos dans une chambre.'" },
+  { id:"t_p_4", theme:"tiktok", tone:"philo", text:"Savoir poser l'écran, c'est affirmer que l'on est plus grand que ses habitudes.", hook:"La liberté ne commence pas dans les grandes décisions. Elle commence dans les micro-choix du quotidien.", ref:"Aristote : c'est la répétition des petits actes qui forge le caractère." },
+  // REGARD - CASH
+  { id:"r_c_1", theme:"regard", tone:"cash", text:"Si tu la regardes comme un objet, t'es en train de te comporter comme un consommateur. Et les consommateurs finissent seuls.", hook:"Celui qui collectionne les expériences finit par ne plus savoir ce que c'est de vraiment vivre quelque chose." },
+  { id:"r_c_2", theme:"regard", tone:"cash", text:"La fille que tu regardes juste pour son corps — quelqu'un d'autre la regarde pour qui elle est. Devine lequel des deux l'intéresse.", hook:"Le respect, ça se voit dans les yeux avant même d'ouvrir la bouche." },
+  { id:"r_c_3", theme:"regard", tone:"cash", text:"Zapper les filles comme des stories, c'est s'entraîner à ne jamais s'attacher à rien. Ça s'appelle pas de la liberté. Ça s'appelle de la solitude à venir.", hook:"Les habitudes qu'on prend à 18 ans, on les traîne encore à 35." },
+  { id:"r_c_4", theme:"regard", tone:"cash", text:"T'imagines quelqu'un regarder ta sœur — ou ta mère — comme t'en regardes certaines ? Voilà. C'est le test.", hook:"Pas un sermon. Juste un miroir." },
+  { id:"r_c_5", theme:"regard", tone:"cash", text:"La différence entre un mec qui plaît et un mec qui reste — c'est exactement ça : l'un consomme, l'autre construit.", hook:"À 18 ans on veut plaire. À 30 ans on veut que ça dure." },
+  // REGARD - PHILO
+  { id:"r_p_1", theme:"regard", tone:"philo", text:"Regarder l'autre uniquement comme un objet de désir, c'est refuser de le reconnaître comme une personne — et se refuser à soi-même une vraie rencontre.", hook:"On ne peut rien construire d'authentique avec quelqu'un qu'on a d'abord réduit.", ref:"Kant : l'impératif de traiter l'humanité toujours comme une fin, jamais seulement comme un moyen." },
+  { id:"r_p_2", theme:"regard", tone:"philo", text:"Collectionner des présences sans jamais s'engager, c'est s'entraîner à rester en surface de tout — y compris de sa propre vie.", hook:"La profondeur relationnelle s'apprend. Elle demande de l'effort et de la vulnérabilité." },
+  { id:"r_p_3", theme:"regard", tone:"philo", text:"La culture du zapping affectif nous apprend que l'autre est remplaçable. C'est un mensonge qui coûte cher à ceux qui y croient.", hook:"Chaque personne est irremplaçable. L'apprendre tôt, c'est se donner une chance d'aimer vraiment.", ref:"Levinas : l'autre m'impose une responsabilité que je ne peux pas déléguer." },
+  // DON DE SOI - CASH
+  { id:"d_c_1", theme:"don", tone:"cash", text:"Être toujours là pour toi-même, c'est facile. Être là pour quelqu'un d'autre quand t'as pas envie — c'est là que le caractère se construit.", hook:"Le confort permanent rend fragile. L'effort pour l'autre rend solide." },
+  { id:"d_c_2", theme:"don", tone:"cash", text:"Les gens qui comptent vraiment dans une vie, c'est ceux qui sont restés quand c'était pas pratique pour eux.", hook:"T'as envie d'être ce mec-là ? Alors commence maintenant." },
+  { id:"d_c_3", theme:"don", tone:"cash", text:"Aider quand c'est facile, tout le monde le fait. Aider quand ça coûte quelque chose — là t'es plus dans la moyenne.", hook:"La générosité qui ne coûte rien ne vaut pas grand chose." },
+  { id:"d_c_4", theme:"don", tone:"cash", text:"Une vie centrée uniquement sur soi-même, ça ressemble à quoi à 40 ans ? Check autour de toi.", hook:"L'égocentrisme à 18 ans c'est normal. Le laisser s'installer, c'est un choix." },
+  { id:"d_c_5", theme:"don", tone:"cash", text:"Donner du temps aux autres, c'est pas se vider — c'est souvent la seule chose qui donne vraiment le sentiment d'avoir servi à quelque chose.", hook:"Le sens, ça se trouve rarement dans ce qu'on fait pour soi." },
+  { id:"d_c_6", theme:"don", tone:"cash", text:"Les meilleurs souvenirs sont rarement ceux où t'étais bien installé dans ton canapé.", hook:"Ils sont dans les moments où t'as donné quelque chose de toi. Même à contrecœur." },
+  // DON DE SOI - PHILO
+  { id:"d_p_1", theme:"don", tone:"philo", text:"Se donner entièrement à soi-même, c'est s'appauvrir. L'existence prend son sens dans la relation à l'autre — dans ce qu'on lui offre, surtout quand cela coûte.", hook:"Le don véritable n'est pas celui qui ne coûte rien. C'est celui qu'on fait malgré l'effort.", ref:"Levinas : l'autre m'appelle à une responsabilité que je ne peux pas esquiver sans me perdre moi-même." },
+  { id:"d_p_2", theme:"don", tone:"philo", text:"La générosité n'est pas une perte de soi. Elle est, au contraire, l'une des rares façons de se trouver vraiment.", hook:"Celui qui ne donne jamais ne sait pas ce qu'il est capable de donner.", ref:"Aristote : l'homme ne se réalise pleinement que dans la relation aux autres." },
+  { id:"d_p_3", theme:"don", tone:"philo", text:"Le temps donné à l'autre, même dans l'inconfort, revient sous forme de confiance, de lien, de sens.", hook:"Ce qu'on investit dans les relations humaines est ce qui reste quand tout le reste passe.", ref:"Sénèque : ce temps qu'on offre, c'est ce qu'on a de plus précieux." },
+  { id:"d_p_4", theme:"don", tone:"philo", text:"Aimer au sens fort du terme, c'est vouloir le bien de l'autre pour lui-même — pas pour ce qu'il nous apporte.", hook:"C'est peut-être la définition la plus exigeante de la maturité affective.", ref:"Aristote : l'amitié véritable repose sur la vertu, pas sur l'utilité ni le plaisir." }
+];
+
+const THEME_LABELS = {
+  paresse: "😴 Paresse",
+  colere: "🔥 Colère",
+  gourmandise: "🍕 Gourmandise",
+  luxure: "💘 Luxure",
+  tiktok: "📱 TikTok",
+  regard: "👀 Regard",
+  don: "🤝 Don de soi"
+};
+
+const STORAGE_KEY = "fiston_sent_ids";
+const TOTAL = ALL_PUNCHLINES.length;
+
+function getSentIds() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); } catch { return []; }
+}
+
+function saveSentId(id) {
+  const sent = getSentIds();
+  sent.push(id);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(sent));
+}
+
+function getPool() {
+  const sent = getSentIds();
+  return ALL_PUNCHLINES.filter(p => !sent.includes(p.id));
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+let currentCards = [];
+
+function drawCards() {
+  const pool = getPool();
+  updateCounter(pool.length);
+  if (pool.length === 0) {
+    showEmpty();
+    return;
+  }
+  currentCards = shuffle(pool).slice(0, 3);
+  renderCards(currentCards);
+}
+
+function updateCounter(n) {
+  document.getElementById('counter').textContent = n;
+  const pct = (n / TOTAL) * 100;
+  document.getElementById('progress').style.width = pct + '%';
+}
+
+function renderCards(cards) {
+  const container = document.getElementById('cards-container');
+  container.innerHTML = cards.map(p => `
+    <div class="card" id="card-${p.id}">
+      <div class="card-meta">
+        <span class="card-theme theme-${p.theme}">${THEME_LABELS[p.theme]}</span>
+        <span class="card-tone">${p.tone === 'cash' ? '⚡ Cash' : '📖 Philo'}</span>
+      </div>
+      <div class="card-text ${p.tone === 'philo' ? 'philo' : ''}">"${p.text}"</div>
+      <div class="card-hook">${p.hook}</div>
+      ${p.ref ? `<div class="card-ref">${p.ref}</div>` : ''}
+      <a class="btn-send" id="sms-link-${p.id}" href="${buildSmsLink(p)}" onclick="setTimeout(()=>sendCard('${p.id}'),300)">✉ Envoyer cette punchline</a>
+    </div>
+  `).join('');
+}
+
+function sendCard(id) {
+  const card = document.getElementById('card-' + id);
+  card.classList.add('sending');
+  setTimeout(() => {
+    saveSentId(id);
+    const pool = getPool();
+    updateCounter(pool.length);
+    showToast('Envoyée ✓ — retirée de la liste');
+    currentCards = currentCards.filter(x => x.id !== id);
+    renderCards(currentCards);
+    if (currentCards.length === 0) drawCards();
+  }, 400);
+}
+
+function buildSmsLink(p) {
+  const msg = encodeURIComponent('"' + p.text + '"\n\n' + p.hook + (p.ref ? '\n\n— ' + p.ref : ''));
+  return 'sms:+33618749991&body=' + msg;
+}
+
+function showEmpty() {
+  document.getElementById('cards-container').innerHTML = `
+    <div class="empty-state">
+      <div class="big">🎯</div>
+      <p>Toutes les punchlines ont été envoyées.<br>Le travail est fait.</p>
+    </div>
+  `;
+  document.getElementById('btn-refresh').style.display = 'none';
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+drawCards();
+</script>
+</body>
+</html>
